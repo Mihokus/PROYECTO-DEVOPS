@@ -1,0 +1,24 @@
+version: "3.9"
+networks:
+  frontend-net:
+    driver: bridge
+volumes:
+  nginx-logs:  
+services:
+  frontend:
+    
+    image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/frontend
+service:latest
+    container_name: frontend-service
+    restart: unless-stopped   
+    ports:
+      - "80:80"   
+    volumes:
+      - nginx-logs:/var/log/nginx
+    networks:
+      - frontend-net
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
